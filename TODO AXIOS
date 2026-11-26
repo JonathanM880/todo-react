@@ -1,0 +1,186 @@
+import { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import type { Post } from "./Mostrar";
+
+function ConsumoAxios() {
+    const [post, setPosts] = useState<Post[]>([]);
+    const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
+
+    const handleClick = () => {
+        setLoading(true);
+        axios
+            .get<Post[]>("https://jsonplaceholder.typicode.com/posts")
+            .then((response) => {
+                setTimeout(() => setPosts(response.data), 1000)
+            })
+            .catch((error) => alert(error))
+            .finally(() => {
+                setLoading(false)
+            });
+    };
+
+    const handleMostrar = (item: Post) => {
+        navigate(`/mostrar/${item.id}`, { state: { postItem: item } })
+    }
+
+    return (
+        <>
+            <h2>Axios</h2>
+            <button type="button" onClick={handleClick} disabled={loading}>
+                {loading ? "Consultando..." : "Consultar"}
+            </button>
+
+            {loading && <img src="/loading.gif" alt="Cargando..." />
+            }
+
+            <table
+                style={{
+                    width: "100%",
+                    border: "1px solid black",
+                    borderCollapse: "collapse"
+                }}
+            >
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User ID</th>
+                    <th>Title</th>
+                    <th>Body</th>
+                    <th>Acceder</th>
+                </tr>
+                </thead>
+                <tbody>
+                {post.map((p) => (
+                    <tr key={p.id}>
+                        <td>{p.id}</td>
+                        <td>{p.userId}</td>
+                        <td>{p.title}</td>
+                        <td>{p.body}</td>
+                        <td>
+                            <button type="button" onClick={() => handleMostrar(p)}>
+                                Mostrar
+                            </button>
+                        </td>
+                    </tr>
+                ))}
+                </tbody>
+            </table>
+        </>
+    );
+}
+
+export default ConsumoAxios;
+
+import { useLocation, useNavigate } from "react-router-dom";
+
+export interface Post {
+    id: number;
+    userId: number;
+    title: string;
+    body: string;
+}
+
+function Mostrar() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const state = location.state as {
+        postItem?: {
+            id: number;
+            userId: number;
+            title: string;
+            body: string;
+        };
+    } || null;
+
+    const post = state?.postItem;
+
+    const handleRegresar = () => {
+        navigate("/");
+    };
+
+    return (
+        <>
+            <h2>DETALLE POST: {post?.id}</h2>
+
+            {post ? (
+                <div>
+                    <p><b>ID:</b> {post.id}</p>
+                    <p><b>User ID:</b> {post.userId}</p>
+                    <p><b>Title:</b> {post.title}</p>
+                    <p><b>Body:</b> {post.body}</p>
+                </div>
+            ) : (
+                <p>No hay ajajaja</p>
+            )}
+
+            <button type="button" onClick={handleRegresar}>Regresar</button>
+        </>
+    );
+}
+
+export default Mostrar;
+
+import {useState} from "react";
+
+interface Post{
+    id:number
+    useId:number
+    title:string
+    body:string
+}
+
+function ConsumoFetch(){
+
+    const[postId,setPostId] = useState("")
+    const[post,setPost] = useState<Post | null>(null)
+
+    const handleCLick=()=>{
+        fetch(`https://jsonplaceholder.typicode.com/posts/${postId}`,
+            {
+                method:"GET",
+                headers:{
+                    "Content-Type":"application/json"
+                }
+            }).then(response=>response.json())
+            .then(data => setPost(data))
+            .catch(error => alert())
+    }
+
+    return(
+        <>
+            <h2>Fetch</h2>
+            id:
+            <input type={"text"} value={postId} onChange={(e) => setPostId(e.target.value)}/>
+            <button onClick={handleCLick}>FETCH POST</button>
+
+            <br/>
+            {
+                post && (
+                    <div>
+                        <p> ID: {post.id}</p>
+                        <p> TITLE: {post.title}</p>
+                        <p> BODY: {post.body}</p>
+                    </div>
+                )
+            }
+        </>
+    )
+}
+
+export default ConsumoFetch
+
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+        <BrowserRouter>
+            <App />
+        </BrowserRouter>
+    </StrictMode>,
+)
